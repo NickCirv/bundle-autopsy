@@ -1,0 +1,33 @@
+{
+  "name": "bundle-autopsy",
+  "version": "1.0.0",
+  "description": "Your JS bundle is bloated. This tells you exactly why — top offenders, lighter alternatives, potential savings.",
+  "main": "src/index.js",
+  "bin": {
+    "bundle-autopsy": "./bin/autopsy.js"
+  },
+  "type": "module",
+  "scripts": {
+    "start": "node bin/autopsy.js"
+  },
+  "keywords": [
+    "bundle",
+    "webpack",
+    "vite",
+    "rollup",
+    "esbuild",
+    "bundle-size",
+    "performance",
+    "cli",
+    "javascript"
+  ],
+  "author": "Nicholas Ashkar",
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^5.3.0",
+    "commander": "^12.1.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
