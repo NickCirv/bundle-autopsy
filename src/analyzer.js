@@ -81,13 +81,22 @@ export async function analyze(target, options = {}) {
     // Tree-shake analysis is best-effort
   }
 
-  // Calculate potential savings
+  // Calculate potential savings — cap at known library sizes, not detected mention size
   const totalSavings = offenders.reduce((sum, o) => {
-    if (o.alternative) return sum + o.alternative.savingsBytes;
+    if (o.alternative) {
+      // Use the known full library size as ceiling — the real savings
+      // is replacing the full library, not just the bytes we detected
+      const knownSize = o.alternative.sizeBytes || o.alternative.savingsBytes;
+      // But don't claim savings larger than the actual bundle
+      const cappedSavings = Math.min(o.alternative.savingsBytes, knownSize);
+      return sum + cappedSavings;
+    }
     return sum;
   }, 0);
 
-  const optimisticSize = Math.max(0, totalSize - totalSavings);
+  // Never claim we can save more than the total bundle
+  const clampedSavings = Math.min(totalSavings, totalSize);
+  const optimisticSize = Math.max(0, totalSize - clampedSavings);
 
   return {
     files,
@@ -95,9 +104,9 @@ export async function analyze(target, options = {}) {
     offenders,
     treeShake: treeShakeResult,
     summary: {
-      totalSavings,
+      totalSavings: clampedSavings,
       optimisticSize,
-      savingsPercent: totalSize > 0 ? totalSavings / totalSize : 0,
+      savingsPercent: totalSize > 0 ? clampedSavings / totalSize : 0,
       fileCount: files.length,
       moduleCount: modules.size,
     },
